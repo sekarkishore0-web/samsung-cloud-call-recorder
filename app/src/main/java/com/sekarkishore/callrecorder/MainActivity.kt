@@ -1,6 +1,8 @@
 package com.sekarkishore.callrecorder
 
 import android.net.Uri
+import android.content.Intent
+import android.media.MediaMetadataRetriever
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.util.Base64
@@ -46,12 +48,30 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     RecorderBackupScreen(
                         preferences = getSharedPreferences("recorder_app_preferences", MODE_PRIVATE),
-                        onDescribeFile = ::describeAudio
+                        onDescribeFile = ::describeAudio,
+                        onPlayFile = ::playAudio,
+                        onDuration = ::audioDuration
                     )
                 }
             }
         }
     }
+
+    private fun playAudio(uri: Uri) {
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, contentResolver.getType(uri) ?: "audio/*")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivity(intent)
+    }
+
+    private fun audioDuration(uri: Uri): String = runCatching {
+        val retriever = MediaMetadataRetriever()
+        retriever.setDataSource(this, uri)
+        val ms = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+        retriever.release()
+        if (ms <= 0L) "Duration unavailable" else "%d:%02d".format(ms / 60000, (ms / 1000) % 60)
+    }.getOrDefault("Duration unavailable")
 
     private fun describeAudio(uri: Uri): String {
         val projection = arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
@@ -72,14 +92,17 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun RecorderBackupScreen(
     preferences: android.content.SharedPreferences,
-    onDescribeFile: (Uri) -> String
+    onDescribeFile: (Uri) -> String,
+    onPlayFile: (Uri) -> Unit,
+    onDuration: (Uri) -> String
 ) {
     val context = LocalContext.current
     var logs by remember {
         mutableStateOf(preferences.getStringSet("recording_history", emptySet())
             .orEmpty().mapNotNull(RecordingLog::decode).sortedByDescending { it.addedAt })
     }
-    var status by remember { mutableStateOf("Choose an audio file created by a recorder you are authorized to use.") }
+    var status by remember { mutableStateOf("Choose a recording to add it to your phone list.") }
+    var selectedTab by remember { mutableStateOf("All") }
     var autoPreference by remember { mutableStateOf(preferences.getBoolean("auto_record_preference", false)) }
     var incomingPreference by remember { mutableStateOf(preferences.getBoolean("incoming_preference", true)) }
     var outgoingPreference by remember { mutableStateOf(preferences.getBoolean("outgoing_preference", true)) }
@@ -106,65 +129,54 @@ private fun RecorderBackupScreen(
         modifier = Modifier.fillMaxSize().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Call Recording Backup", style = MaterialTheme.typography.headlineSmall)
-        Text("A private backup companion for recordings made with supported, consent-based recording tools.")
+        Text("Call Recordings", style = MaterialTheme.typography.headlineSmall)
+        Text("One place for recordings saved on this phone and recordings backed up to your cloud account.")
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Recording preferences", style = MaterialTheme.typography.titleMedium)
-                Text("These preferences do not enable call capture by themselves. Android/Samsung support and local law determine recording availability.")
-                PreferenceRow("Automatic mode preference", autoPreference) {
-                    autoPreference = it
-                    preferences.edit().putBoolean("auto_record_preference", it).apply()
-                }
-                PreferenceRow("Incoming calls", incomingPreference) {
-                    incomingPreference = it
-                    preferences.edit().putBoolean("incoming_preference", it).apply()
-                }
-                PreferenceRow("Outgoing calls", outgoingPreference) {
-                    outgoingPreference = it
-                    preferences.edit().putBoolean("outgoing_preference", it).apply()
-                }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("All", "Phone", "Cloud").forEach { tab ->
+                FilterChip(selected = selectedTab == tab, onClick = { selectedTab = tab }, label = { Text(tab) })
             }
         }
 
-        Button(onClick = { picker.launch(arrayOf("audio/*")) }, Modifier.fillMaxWidth()) {
-            Text("Add existing recording")
-        }
-
-        Text("App recording history (" + logs.size + ")", style = MaterialTheme.typography.titleMedium)
-        if (logs.isEmpty()) {
-            Text("No recording entries yet.")
-        } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f, fill = false),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(logs, key = { it.encode() }) { log ->
-                    Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(log.name, style = MaterialTheme.typography.titleSmall)
-                            Text(DateFormat.getDateTimeInstance().format(Date(log.addedAt)))
-                            Button(onClick = {
-                                saveLogs(logs.filterNot { it == log })
-                                status = "History entry deleted. The original audio file was kept."
-                            }) { Text("Delete history entry only") }
+        if (selectedTab != "Cloud") {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Phone recordings (" + logs.size + ")", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.weight(1f))
+                Button(onClick = { picker.launch(arrayOf("audio/*")) }) { Text("Add") }
+            }
+            if (logs.isEmpty()) {
+                Text("No phone recordings added yet. Tap Add to choose an audio file.")
+            } else {
+                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(logs, key = { it.encode() }) { log ->
+                        Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(log.name, style = MaterialTheme.typography.titleSmall)
+                                Text("Phone • " + DateFormat.getDateTimeInstance().format(Date(log.addedAt)))
+                                Text(onDuration(Uri.parse(log.uri)), style = MaterialTheme.typography.bodySmall)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(onClick = { runCatching { onPlayFile(Uri.parse(log.uri)) }.onFailure { status = "No audio player is available for this file." } }) { Text("Play") }
+                                    OutlinedButton(onClick = { saveLogs(logs.filterNot { it == log }); status = "App history entry removed. Original audio file was kept." }) { Text("Remove from list") }
+                                }
+                            }
                         }
                     }
                 }
+                OutlinedButton(onClick = { saveLogs(emptyList()); status = "Phone recording list cleared. Original audio files were not deleted." }, Modifier.fillMaxWidth()) { Text("Clear app list only") }
             }
-            Button(onClick = {
-                saveLogs(emptyList())
-                status = "App history cleared. Audio files and Android system logs were not changed."
-            }, Modifier.fillMaxWidth()) { Text("Clear app history only") }
+        }
+
+        if (selectedTab == "Cloud" || selectedTab == "All") {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Cloud recordings", style = MaterialTheme.typography.titleMedium)
+                    Text("Cloud sync is not connected in this app build. No cloud recordings can be listed or played until a secure cloud API and account sign-in are configured.")
+                }
+            }
         }
 
         Text(status, style = MaterialTheme.typography.bodySmall)
-        Text(
-            "This version does not record cellular calls in the background or upload audio. It does not access, clear, or modify Android mobile-data usage logs or system call history.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary
-        )
+        Text("This screen lists audio files you choose. It does not secretly record calls, access or change Android call/data logs, or upload audio without a configured cloud service.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
     }
 }
 
