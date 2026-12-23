@@ -132,6 +132,14 @@ private fun RecorderBackupScreen(
         Text("Call Recordings", style = MaterialTheme.typography.headlineSmall)
         Text("One place for recordings saved on this phone and recordings backed up to your cloud account.")
 
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Cellular call recording is not active", style = MaterialTheme.typography.titleMedium)
+                Text("This build cannot capture incoming or outgoing cellular-call audio. Android 14 does not grant ordinary apps reliable access to both sides of a phone call. No recording is happening in the background.")
+                Text("Use a recording feature explicitly supported by your phone, with the participants' knowledge and consent, then add its audio file here. This app will not hide required Android recording indicators.")
+            }
+        }
+
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("All", "Phone", "Cloud").forEach { tab ->
                 FilterChip(selected = selectedTab == tab, onClick = { selectedTab = tab }, label = { Text(tab) })
