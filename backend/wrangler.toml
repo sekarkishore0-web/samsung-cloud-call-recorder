@@ -1,0 +1,13 @@
+name = "samsung-call-recording-backup"
+main = "worker.js"
+compatibility_date = "2026-12-23"
+
+[[r2_buckets]]
+binding = "RECORDINGS"
+bucket_name = "samsung-call-recordings"
+
+[vars]
+MAX_UPLOAD_BYTES = "52428800"
+EMAIL_FROM = "Call Recording Backup <onboarding@resend.dev>"
+# Set NOTIFICATION_EMAIL, PUBLIC_BASE_URL, ALLOWED_ORIGIN as deployment variables.
+# Set UPLOAD_TOKEN, DOWNLOAD_SECRET, RESEND_API_KEY as encrypted Worker secrets.
