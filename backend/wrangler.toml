@@ -9,5 +9,5 @@ bucket_name = "samsung-call-recordings"
 [vars]
 MAX_UPLOAD_BYTES = "52428800"
 EMAIL_FROM = "Call Recording Backup <onboarding@resend.dev>"
-# Set NOTIFICATION_EMAIL, PUBLIC_BASE_URL, ALLOWED_ORIGIN as deployment variables.
+# Notification recipient supplied by the project owner.\nNOTIFICATION_EMAIL = "sekarkishore2@gmail.com"\n# Set PUBLIC_BASE_URL and ALLOWED_ORIGIN as deployment variables.
 # Set UPLOAD_TOKEN, DOWNLOAD_SECRET, RESEND_API_KEY as encrypted Worker secrets.
