@@ -20,10 +20,13 @@ Use Samsung's supported call-recording feature where available and obtain requir
 
 - Native Kotlin Android app.
 - User-initiated audio selection through Android Storage Access Framework.
-- App-owned local history metadata only.
+- Combined All / Phone / Cloud recordings screen.
+- Phone list stores app-owned history metadata for user-selected audio files.
+- Playback opens the selected audio through an installed Android audio player.
+- Duration is read from the selected audio metadata when available.
 - No broad storage permission.
 - No background call recording.
-- No cloud upload or email notification in this build.
+- Cloud tab is a clearly marked placeholder; no cloud API, account sign-in, upload, or remote playback is configured yet.
 - No credentials, email addresses or cloud secrets committed to source control.
 
 ## Target device
