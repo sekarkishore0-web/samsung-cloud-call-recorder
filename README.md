@@ -1,37 +1,39 @@
 # Samsung Cloud Call Recorder
 
-A consent-first Android companion for Samsung phones. The initial MVP imports audio recordings that the device's supported recorder has already created, then provides a foundation for secure cloud backup and email notifications.
+A consent-first Android companion for Samsung phones. This test build imports audio recordings selected by the user and keeps a private, app-owned history index.
+
+## Privacy changes in this build
+
+- The app does not post app-generated notifications.
+- The app does not access, clear, or modify Android mobile-data usage logs or the Android phone call history.
+- **Clear app history only** removes this app's history entries; it does not delete the original audio files.
+- **Delete history entry only** removes one index entry and keeps the audio file.
+- Recording preference switches are saved locally, but they do not activate call capture.
 
 ## Important Android limitation
 
-This app does **not** secretly record calls, hide recording indicators, bypass consent, or attempt to defeat Android/Samsung restrictions. Android does not provide ordinary third-party apps with reliable access to cellular call audio. Recording availability depends on the device, firmware, region, dialer, and applicable law.
+This app does **not** secretly record calls, hide recording indicators, bypass consent, or defeat Android/Samsung restrictions. Ordinary third-party Android apps do not have reliable general access to cellular call audio. Recording availability depends on device, firmware, region, dialer and applicable law. A truly background microphone/call-capture foreground service may require a visible Android notification; this app does not attempt to suppress that privacy indicator.
 
-Use Samsung's supported call-recording feature where it is available, and obtain the consent required in your location. This app is an importer/backup companion, not a replacement for the system dialer.
+Use Samsung's supported call-recording feature where available and obtain required consent. This app is currently an importer/history companion, not a replacement for the system dialer.
 
-## Current starter scope
+## Current test scope
 
 - Native Kotlin Android app.
-- User-initiated audio-file selection through Android's Storage Access Framework.
-- No broad storage permission and no hidden background recording.
-- No credentials, email addresses, or cloud secrets committed to source control.
-- Cloud upload and email notification require a backend endpoint and account configuration; these are not enabled until configured.
+- User-initiated audio selection through Android Storage Access Framework.
+- App-owned local history metadata only.
+- No broad storage permission.
+- No background call recording.
+- No cloud upload or email notification in this build.
+- No credentials, email addresses or cloud secrets committed to source control.
 
 ## Target device
 
-Samsung Galaxy F23 5G (SM-E236B), Android 14. The project uses a conservative Android compatibility baseline and should be built/tested on the target phone before release.
+Samsung Galaxy F23 5G (SM-E236B), Android 14. Build and test on the physical phone before release.
 
 ## Build
 
-Open this repository in Android Studio (recent stable version), allow Gradle sync, then run the `app` configuration on a physical device.
-
-## Next configuration needed
-
-1. The destination email address for notifications.
-2. Preferred cloud storage/backend (or approval to use a managed backend).
-3. Whether recordings should be uploaded only on Wi-Fi, or on mobile data too.
-
-Do not put SMTP passwords, API keys, signing keys, or cloud service credentials in this repository. Store secrets in backend environment variables or a secure secret manager.
+Open this repository in a recent stable Android Studio, allow Gradle sync, then run the `app` configuration on a physical device.
 
 ## Privacy
 
-Recordings can contain highly sensitive personal information. Use encryption in transit and at rest, authenticated access, short-lived download links, retention controls, and a clear deletion process before enabling production uploads.
+Recordings can contain highly sensitive personal information. Obtain consent required in your location, restrict access, and use encryption and retention controls before enabling any cloud backup.
