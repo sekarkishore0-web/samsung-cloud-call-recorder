@@ -7,15 +7,13 @@ plugins {
 android {
     namespace = "com.sekarkishore.callrecorder"
     compileSdk = 35
-
     defaultConfig {
         applicationId = "com.sekarkishore.callrecorder"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.1.3-test"
+        versionCode = 5
+        versionName = "0.2.0-test"
     }
-
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -31,5 +29,6 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.documentfile:documentfile:1.0.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
