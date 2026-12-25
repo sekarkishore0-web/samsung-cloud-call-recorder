@@ -1,42 +1,41 @@
-# Samsung Cloud Call Recorder
+# Call Recorder Pro
 
-A consent-first Android companion for Samsung phones. This test build imports audio recordings selected by the user and keeps a private, app-owned history index.
+A consent-first Android companion for managing call recordings already saved by Samsung Phone.
 
-## Privacy changes in this build
+## Current app features
 
-- The app does not post app-generated notifications.
-- The app does not access, clear, or modify Android mobile-data usage logs or the Android phone call history.
-- **Clear app history only** removes this app's history entries; it does not delete the original audio files.
-- **Delete history entry only** removes one index entry and keeps the audio file.
-- Recording preference switches are saved locally, but they do not activate call capture.
+- Import one audio file or select a Samsung recordings folder using Android's Storage Access Framework.
+- Scan the selected folder and nested folders for common audio formats.
+- Keep a private, app-owned history of selected recording URIs.
+- Play a selected recording using an installed Android audio player.
+- Remove individual entries or clear the app list without deleting the original audio.
+- No broad storage permission is requested.
+
+## Samsung Galaxy F23 5G
+
+Target device: Samsung Galaxy F23 5G (SM-E236B), Android 14 / One UI 6.1.
+
+On the phone, open Samsung My Files and locate the folder where Samsung Phone saves call recordings. In Call Recorder Pro, choose **Import Samsung recordings folder**, then select that folder in Android's folder picker. Depending on firmware and region, the folder may be named **Call** or **Recordings**.
+
+The app retains read access only to the folder selected by the user. If Samsung stores recordings in a protected location that Android does not expose through the folder picker, select the individual audio files with **Add file** instead.
 
 ## Important Android limitation
 
-This app does **not** secretly record calls, hide recording indicators, bypass consent, or defeat Android/Samsung restrictions. Ordinary third-party Android apps do not have reliable general access to cellular call audio. Recording availability depends on device, firmware, region, dialer and applicable law. A truly background microphone/call-capture foreground service may require a visible Android notification; this app does not attempt to suppress that privacy indicator.
-
-Use Samsung's supported call-recording feature where available and obtain required consent. This app is currently an importer/history companion, not a replacement for the system dialer.
+This app is a recordings library/importer, not a replacement dialer and not a cellular call-capture engine. It does not secretly record calls, hide recording indicators, bypass consent, or defeat Android/Samsung restrictions. Recording availability depends on device, firmware, region, dialer and applicable law. Use Samsung's supported call-recording feature where available and obtain required consent.
 
 ## Current test scope
 
-- Native Kotlin Android app.
-- User-initiated audio selection through Android Storage Access Framework.
-- Combined All / Phone / Cloud recordings screen.
-- Phone list stores app-owned history metadata for user-selected audio files.
-- Playback opens the selected audio through an installed Android audio player.
-- Duration is read from the selected audio metadata when available.
-- No broad storage permission.
-- No background call recording.
-- Cloud tab is a clearly marked placeholder; no cloud API, account sign-in, upload, or remote playback is configured yet.
-- No credentials, email addresses or cloud secrets committed to source control.
-
-## Target device
-
-Samsung Galaxy F23 5G (SM-E236B), Android 14. Build and test on the physical phone before release.
+- Native Kotlin Android app using Jetpack Compose.
+- Android Storage Access Framework folder and audio-file pickers.
+- Persistent user-granted URI access.
+- Audio metadata/duration display and playback handoff.
+- Cloud tab is a placeholder; cloud sign-in, upload, and remote playback are not connected.
+- No background call recording and no app-generated recording notifications.
 
 ## Build
 
-Open this repository in a recent stable Android Studio, allow Gradle sync, then run the `app` configuration on a physical device.
+Open this repository in a recent stable Android Studio, allow Gradle sync, then run the `app` configuration on a physical device. The GitHub Actions debug APK workflow currently runs on pushes to `main`.
 
 ## Privacy
 
-Recordings can contain highly sensitive personal information. Obtain consent required in your location, restrict access, and use encryption and retention controls before enabling any cloud backup.
+Call recordings may contain highly sensitive personal information. Obtain required consent, restrict device access, and use encryption and retention controls before enabling any cloud backup.
